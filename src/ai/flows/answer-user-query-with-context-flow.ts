@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview An AI agent that answers natural language questions based on provided document snippets.
@@ -37,8 +36,13 @@ export async function answerUserQueryWithContext(
 
 const answerUserQueryWithContextPrompt = ai.definePrompt({
   name: 'answerUserQueryWithContextPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: AnswerUserQueryWithContextInputSchema},
-  output: {schema: z.string().describe('The AI-generated concise answer with embedded citations.')},
+  output: {
+    schema: z.object({
+      answer: z.string().describe('The AI-generated concise answer with embedded citations in the format [ID:<doc_id>].')
+    })
+  },
   prompt: `You are an AI assistant designed to answer user questions based solely on the provided document snippets.
 Your goal is to provide a concise, coherent, and natural language answer.
 For each piece of factual information in your answer, explicitly cite the 'Document ID' from the snippet it came from using the exact format [ID:<doc_id>].
@@ -64,9 +68,9 @@ const answerUserQueryWithContextFlow = ai.defineFlow(
     outputSchema: AnswerUserQueryWithContextOutputSchema,
   },
   async (input) => {
-    const {output: generatedAnswer} = await answerUserQueryWithContextPrompt(input);
+    const {output} = await answerUserQueryWithContextPrompt(input);
     return {
-      answer: generatedAnswer || 'No answer could be generated based on the provided context.',
+      answer: output?.answer || 'No answer could be generated based on the provided context.',
       retrievedSnippets: input.semanticMatches,
     };
   }
