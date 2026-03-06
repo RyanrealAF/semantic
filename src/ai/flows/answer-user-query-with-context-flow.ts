@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI agent that answers natural language questions based on provided document snippets.
@@ -51,7 +52,7 @@ Relevant Document Snippets:
 --- ID: {{{doc_id}}} ---
 {{{text}}}
 ---
-{{/each]}
+{{/each}}
 
 Please provide your answer:`
 });

@@ -9,48 +9,14 @@ import { DocumentList } from "@/components/aura-search/document-list";
 import { KnowledgeGraph } from "@/components/aura-search/knowledge-graph";
 import { Search, Database, LayoutDashboard, Settings, Info, Zap, Github, Terminal, Share2, Network } from "lucide-react";
 import { IngestedDocument } from "@/lib/types";
+import { initialDocs } from "@/lib/initial-data";
 import { cn } from "@/lib/utils";
 
 export default function AuraSearchDashboard() {
   const [activeView, setActiveView] = useState<'search' | 'ingestion' | 'index' | 'graph'>('search');
   const [documents, setDocuments] = useState<IngestedDocument[]>([]);
 
-  // Simulation: Initial documents
   useEffect(() => {
-    const initialDocs: IngestedDocument[] = [
-      {
-        id: '8f2a-4b9c-9e1d',
-        title: 'Production Architecture Spec',
-        content: 'This document specifies the production architecture for a semantic search system built on dense-vector retrieval. It covers the full pipeline from embedding generation through retrieval, contextual augmentation, and integration with local LLM inference.',
-        status: 'indexed',
-        createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-        tags: ['architecture', 'rag']
-      },
-      {
-        id: '2d3e-1f2a-5b4c',
-        title: 'Vectorize Deployment Guide',
-        content: 'Vectorize is a globally distributed vector database that enables building semantic search applications. It uses the HNSW algorithm for efficient approximate nearest neighbor searches.',
-        status: 'indexed',
-        createdAt: new Date(Date.now() - 86400000).toISOString(),
-        tags: ['deployment', 'vectorize']
-      },
-      {
-        id: '5e6f-7g8h-9i0j',
-        title: 'LLM Context Window Optimization',
-        content: 'Techniques for optimizing context window usage in large language models. Focuses on document chunking, overlap strategies, and semantic ranker integration.',
-        status: 'indexed',
-        createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
-        tags: ['rag', 'optimization']
-      },
-      {
-        id: '1a2b-3c4d-5e6f',
-        title: 'Q3 Product Roadmap',
-        content: 'Planned features for the next quarter include multimodal search support, real-time index updates, and enhanced citation accuracy.',
-        status: 'indexed',
-        createdAt: new Date(Date.now() - 86400000 * 0.5).toISOString(),
-        tags: ['roadmap', 'product']
-      }
-    ];
     setDocuments(initialDocs);
   }, []);
 
