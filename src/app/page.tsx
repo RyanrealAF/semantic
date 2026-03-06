@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -5,12 +6,13 @@ import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarGroup, 
 import { IngestionPortal } from "@/components/aura-search/ingestion-portal";
 import { QueryInterface } from "@/components/aura-search/query-interface";
 import { DocumentList } from "@/components/aura-search/document-list";
-import { Search, Database, LayoutDashboard, Settings, Info, Zap, Github, Terminal } from "lucide-react";
+import { KnowledgeGraph } from "@/components/aura-search/knowledge-graph";
+import { Search, Database, LayoutDashboard, Settings, Info, Zap, Github, Terminal, Share2, Network } from "lucide-react";
 import { IngestedDocument } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export default function AuraSearchDashboard() {
-  const [activeView, setActiveView] = useState<'search' | 'ingestion' | 'index'>('search');
+  const [activeView, setActiveView] = useState<'search' | 'ingestion' | 'index' | 'graph'>('search');
   const [documents, setDocuments] = useState<IngestedDocument[]>([]);
 
   // Simulation: Initial documents
@@ -31,6 +33,22 @@ export default function AuraSearchDashboard() {
         status: 'indexed',
         createdAt: new Date(Date.now() - 86400000).toISOString(),
         tags: ['deployment', 'vectorize']
+      },
+      {
+        id: '5e6f-7g8h-9i0j',
+        title: 'LLM Context Window Optimization',
+        content: 'Techniques for optimizing context window usage in large language models. Focuses on document chunking, overlap strategies, and semantic ranker integration.',
+        status: 'indexed',
+        createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
+        tags: ['rag', 'optimization']
+      },
+      {
+        id: '1a2b-3c4d-5e6f',
+        title: 'Q3 Product Roadmap',
+        content: 'Planned features for the next quarter include multimodal search support, real-time index updates, and enhanced citation accuracy.',
+        status: 'indexed',
+        createdAt: new Date(Date.now() - 86400000 * 0.5).toISOString(),
+        tags: ['roadmap', 'product']
       }
     ];
     setDocuments(initialDocs);
@@ -86,6 +104,7 @@ export default function AuraSearchDashboard() {
                     { id: 'search', label: 'Semantic Query', icon: Search },
                     { id: 'ingestion', label: 'Ingestion Portal', icon: LayoutDashboard },
                     { id: 'index', label: 'Knowledge Index', icon: Database },
+                    { id: 'graph', label: 'Knowledge Graph', icon: Network },
                   ].map((item) => (
                     <SidebarMenuItem key={item.id}>
                       <SidebarMenuButton 
@@ -142,6 +161,7 @@ export default function AuraSearchDashboard() {
                 {activeView === 'search' && <Search className="h-4 w-4 text-accent" />}
                 {activeView === 'ingestion' && <LayoutDashboard className="h-4 w-4 text-primary" />}
                 {activeView === 'index' && <Database className="h-4 w-4 text-primary" />}
+                {activeView === 'graph' && <Network className="h-4 w-4 text-accent" />}
                 <span className="capitalize">{activeView.replace('-', ' ')}</span>
               </h2>
             </div>
@@ -170,6 +190,7 @@ export default function AuraSearchDashboard() {
                 </div>
               )}
               {activeView === 'index' && <DocumentList documents={documents} />}
+              {activeView === 'graph' && <KnowledgeGraph documents={documents} />}
             </div>
           </div>
 
