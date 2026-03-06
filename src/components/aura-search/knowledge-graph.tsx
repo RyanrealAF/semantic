@@ -83,10 +83,10 @@ export function KnowledgeGraph({ documents }: KnowledgeGraphProps) {
     }
 
     const simulation = d3.forceSimulation<Node>(nodes)
-      .force("link", d3.forceLink<Node, Link>(links).id(d => d.id).distance(150))
-      .force("charge", d3.forceManyBody().strength(-600))
+      .force("link", d3.forceLink<Node, Link>(links).id(d => d.id).distance(180))
+      .force("charge", d3.forceManyBody().strength(-800))
       .force("center", d3.forceCenter(width / 2, height / 2))
-      .force("collision", d3.forceCollide().radius(60));
+      .force("collision", d3.forceCollide().radius(70));
 
     // Curved Link Paths (Dendrites)
     const link = svg.append("g")
@@ -114,10 +114,14 @@ export function KnowledgeGraph({ documents }: KnowledgeGraphProps) {
           return function(t) {
             const source = d.source as Node;
             const target = d.target as Node;
-            if (!source.x || !target.x) return "translate(0,0)";
             
-            const x1 = source.x, y1 = source.y!;
-            const x2 = target.x, y2 = target.target ? target.y! : target.y!;
+            // NaN Safety
+            if (!source || !target || source.x === undefined || source.y === undefined || target.x === undefined || target.y === undefined) {
+              return "translate(0,0)";
+            }
+            
+            const x1 = source.x, y1 = source.y;
+            const x2 = target.x, y2 = target.y;
             const cx = (x1 + x2) / 2 + (y2 - y1) * 0.2;
             const cy = (y1 + y2) / 2 + (x1 - x2) * 0.2;
             
@@ -126,10 +130,10 @@ export function KnowledgeGraph({ documents }: KnowledgeGraphProps) {
             return `translate(${x},${y})`;
           };
         })
-        .on("end", () => {
+        .on("end", function() {
           if (!isMounted) return;
-          circle.attr("opacity", 0);
-          d3.timeout(() => animatePulse(circle, d), Math.random() * 5000);
+          d3.select(this).attr("opacity", 0);
+          d3.timeout(() => animatePulse(d3.select(this as any), d), Math.random() * 5000);
         });
     };
 
@@ -143,7 +147,8 @@ export function KnowledgeGraph({ documents }: KnowledgeGraphProps) {
       .attr("opacity", 0);
 
     pulses.each(function(d) {
-      d3.timeout(() => animatePulse(d3.select(this), d), Math.random() * 5000);
+      const circle = d3.select(this);
+      d3.timeout(() => animatePulse(circle, d), Math.random() * 5000);
     });
 
     // Nodes Rendering (Neurons)
@@ -202,12 +207,18 @@ export function KnowledgeGraph({ documents }: KnowledgeGraphProps) {
       link.attr("d", (d: any) => {
         const x1 = d.source.x, y1 = d.source.y;
         const x2 = d.target.x, y2 = d.target.y;
+        
+        if (x1 === undefined || y1 === undefined || x2 === undefined || y2 === undefined) return "";
+        
         const cx = (x1 + x2) / 2 + (y2 - y1) * 0.2;
         const cy = (y1 + y2) / 2 + (x1 - x2) * 0.2;
         return `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`;
       });
 
-      nodeGroup.attr("transform", (d: any) => `translate(${d.x},${d.y})`);
+      nodeGroup.attr("transform", (d: any) => {
+        if (d.x === undefined || d.y === undefined) return "translate(0,0)";
+        return `translate(${d.x},${d.y})`;
+      });
     });
 
     return () => {
